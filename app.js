@@ -43,7 +43,7 @@
   const to = (el, o = 0) => { const y = el.getBoundingClientRect().top + scrollY + o; lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); };
 
   /* films only load and play while they are on screen */
-  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => { }); } else if (v.src) v.pause(); }), { rootMargin: '25% 0px' }), films = r => $$('video', r).forEach(v => { if (calm) v.controls = true; vio.observe(v); }); films(document);
+  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => { }); } else if (v.src) v.pause(); }), { rootMargin: '110% 0px' }), films = r => $$('video', r).forEach(v => { if (calm) v.controls = true; vio.observe(v); }); films(document);
 
   /* header gets a ground once the opening picture is gone; the wall already carries the logo */
   const top = $('#top'); new IntersectionObserver(e => top.classList.toggle('on', !e[0].isIntersecting), { rootMargin: '-90px 0px 0px' }).observe($('#hero'));
