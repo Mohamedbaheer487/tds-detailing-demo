@@ -8,7 +8,7 @@
   const wa = (m, k, c = 'bt') => `<a class="${c}" href="https://wa.me/${STUDIO.wa}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" data-tap="wa" data-of="${k || ''}"><span>`;
   const ask = s => T(`Hello TDS, I would like to ask about ${s.n[0].toLowerCase()} for my car.`, `مرحبًا TDS، أود الاستفسار عن خدمة ${s.n[1]} لسيارتي.`), hello = T('Hello TDS, I would like to ask about my car.', 'مرحبًا TDS، أود الاستفسار عن سيارتي.');
   const pic = (n, alt = '', sizes = '100vw', now) => `<img src="img/${n}-s.webp" srcset="img/${n}-s.webp 640w, img/${n}.webp 1440w" sizes="${sizes}" alt="${esc(alt)}" ${now ? '' : 'loading="lazy"'} decoding="async" draggable="false">`;
-  const film = (f, alt) => `<video muted loop playsinline preload="none" poster="img/v-${f}.webp" data-src="vid/${f}.mp4" aria-label="${esc(alt)}"></video>`, BA = [T('Before', 'قبل'), T('After', 'بعد')];
+  const film = (f, alt) => `<video muted loop playsinline preload="none" data-poster="img/v-${f}.webp" data-src="vid/${f}.mp4" aria-label="${esc(alt)}"></video>`, BA = [T('Before', 'قبل'), T('After', 'بعد')];
   const LOGO = ['M42 15h68l-25 97H15z', 'M137 15h53l-23 97h-56z', 'M213 15h452c80 0 122 55 122 170v72h-91v-72c0-55-6-73-56-73H190zM223 165h89v239h-89zM401 165h89v142h570c18 0 24-7 24-25 0-27-4-39-22-39l-182-4c-45-2-68-34-68-109 0-80 38-115 113-115h235l-13 97H925c-17 0-23 10-23 26 0 17 8 26 28 26h150c70 2 93 41 93 121 0 80-33 119-88 119H401z'];
   const mark = `<svg viewBox="15 15 1158 389" role="img" aria-label="TDS">${LOGO.map(d => `<path d="${d}"/>`).join('')}</svg>`, sl = '<svg class="sl" viewBox="15 15 175 97" aria-hidden="true"><path d="M42 15h68l-25 97H15zM137 15h53l-23 97h-56z"/></svg>', arw = '<svg class="arw" viewBox="0 0 24 10" aria-hidden="true"><path d="M0 5h22M18 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const star = '<svg viewBox="0 0 20 19" aria-hidden="true"><path d="M10 0l3 6.3 7 .9-5.1 4.8 1.3 6.9L10 15.5 3.8 18.9l1.3-6.9L0 7.2l7-.9z"/></svg>', ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -50,7 +50,7 @@
   function pic2(p, x, alt) { return `<img src="img/p-${p}-${x}-s.webp" srcset="img/p-${p}-${x}-s.webp 560w, img/p-${p}-${x}.webp 1100w" sizes="(max-width:760px) 100vw, 40vw" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false">`; }
 
   /* ---- the entrance: the logo fills the dark, the light bar comes on, the camera pulls back and the logo is the plate of the car ---- */
-  let live = false; const root = document.documentElement, gate = $('#gate'), cam = $('.cam'), sign = $('.sign'); let intro = null;
+  let live = false; const carReady = Promise.race([Promise.all($$('.cam img').map(m => m.decode?.().catch(() => { }))), new Promise(r => setTimeout(r, 6000))]); const root = document.documentElement, gate = $('#gate'), cam = $('.cam'), sign = $('.sign'); let intro = null;
   const place = () => { const b = cam.offsetWidth, r = cam.offsetHeight, x = cam.offsetLeft + b * .0007, y = cam.offsetTop + r * .7972, w = b * .172, big = Math.min(innerWidth * (phone() ? .74 : .46), 700); sign.style.cssText = `left:${x}px;top:${y}px;width:${big}px`; return { k: w / big, z: big / w, dy: gate.clientHeight * .47 - y }; };
   const rest = () => { if (live) return; const g = place(); sign.style.transform = `translate(-50%,-50%) scale(${g.k})`; }; rest(); addEventListener('resize', () => { if (live) intro.progress(1); rest(); });
   const skip = calm || !window.gsap || location.hash.length > 1 || /[?&]in=0/.test(location.search);
@@ -64,7 +64,7 @@
       .to('.sign b', { opacity: 0, duration: .35 }, 1.85).to(s, { z: 1, y: 0, duration: 2.05, ease: 'power3.inOut', onUpdate: put }, 1.8)
       .to('.cam .on', { opacity: .5, duration: .08 }, 3.05).to('.cam .on', { opacity: .12, duration: .1 }).to('.cam .on', { opacity: 1, duration: .75, ease: 'power2.out' }).to('.cam .off', { opacity: 0, duration: .7 }, '<')
       .add(() => root.classList.add('ready'), 3.3);
-    const cut = () => live && intro.progress(1); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, cut, { once: true, passive: true })); intro.pause(); const go = () => intro.play(); Promise.race([Promise.all($$('.cam img').map(m => m.decode?.().catch(() => { }))), new Promise(r => setTimeout(r, 1800))]).then(go);
+    const cut = () => live && intro.progress(1); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, cut, { once: true, passive: true })); let there = false, held = false; intro.add(() => { if (!there && live && intro.time() < 2) { held = true; intro.pause(); } }, 1.72); carReady.then(() => { there = true; if (held) intro.play(); });
   }
 
   /* where we are: header, bottom bar */
@@ -72,7 +72,12 @@
   const to = el => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: calm ? 'auto' : 'smooth' });
 
   /* films load a screen early and play only while seen */
-  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => { }); } else if (v.src) v.pause(); }), { rootMargin: '60% 20%' }), films = r => $$('video', r).forEach(v => { if (calm) v.controls = true; vio.observe(v); }); films(document);
+  const face = v => { if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } };
+  const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { face(v); if (!v.src) v.src = v.dataset.src; if (!calm) v.play().catch(() => { }); } else if (v.src) v.pause(); }), { rootMargin: '60% 20%' }), films = r => $$('video', r).forEach(v => { if (calm) v.controls = true; vio.observe(v); }); films(document);
+
+  /* the next screen is fetched while this one is being looked at */
+  const pns = $$('.pn'), BG = { services: 'leather-bg', doors: 'paint-bg', reviews: 'foam-bg', visit: 'dash-bg' }, warm = k => { const s = pns[k]; if (!s || s.classList.contains('w')) return; const n = BG[s.id], done = () => s.classList.add('w'); if (n) { const m = new Image(); m.onload = m.onerror = done; m.src = `img/${n}${phone() || n === 'dash-bg' ? '-s' : ''}.webp`; } else done(); $$('video', s).slice(0, 3).forEach(face); $$('img[loading=lazy]', s).slice(0, s.id === 'doors' ? 10 : 6).forEach(m => { m.loading = 'eager'; }); };
+  carReady.then(() => { warm(1); setTimeout(() => warm(2), 900); }); const ahead = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const k = pns.indexOf(e.target); warm(k); warm(k + 1); setTimeout(() => warm(k + 2), 500); }), { threshold: .05 }); pns.forEach((s, k) => k && ahead.observe(s));
 
   /* a row that slides sideways: arrows, drag with the mouse, swipe with a finger */
   const dirX = ar ? -1 : 1, near = t => { const c = t.getBoundingClientRect(), m = c.left + c.width / 2; let b = 0, bd = 1e9; [...t.children].forEach((x, k) => { const r = x.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - m); if (d < bd) { bd = d; b = k; } }); return b; };
