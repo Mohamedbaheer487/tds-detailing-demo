@@ -62,6 +62,14 @@ const WORK = [
   { id: 'urus', n: 'Lamborghini Urus', c: 'urus', shape: 't', t: ['Grey on grey, from the nose to the roof.', 'رمادي على رمادي، من المقدمة حتى السقف.'], s: ['full'] }
 ];
 
+/* the before and after wall: rows of matched pairs. pair, car, shape (width / height), id of the car in WORK if it has a page */
+const DOORS = [
+  [['m440-door', 'BMW 420i', 1, 'bw'], ['seat-wheel', 'Seat Ateca', .8, ''], ['sk-box', 'Skoda Kodiaq', .8, 'sk']],
+  [['cor-in', 'Toyota Corolla', .8, ''], ['m4-wheel', 'BMW M4', .8, 'm4'], ['tig-in', 'Volkswagen Tiguan', .8, 'tig'], ['mac-cup', 'Porsche Macan', .8, 'mac'], ['sk-seat', 'Skoda Kodiaq', .8, 'sk']],
+  [['emira-front', 'Lotus Emira', .8, 'emw'], ['rng-in', 'Range Rover', 1.25, 'rr'], ['cor-cup', 'Toyota Corolla', .8, '']],
+  [['sk-in', 'Skoda Kodiaq', .8, 'sk'], ['tig-wheel', 'Volkswagen Tiguan', .8, 'tig'], ['m440-in', 'BMW 420i', 1, 'bw'], ['sk-wheel', 'Skoda Kodiaq', .8, 'sk'], ['m4-dash', 'BMW M4', .8, 'm4']]
+];
+
 const REVIEWS = [
   ['Ahmad Walid', 'If you’re like me been searching for years for place that treats your car like your own, Bingo! You’ve made it. Their attention to details is almost as OCDish as mine. And that’s the only case where it’s a good thing. I brought them a used car the day I bought it, and it came out new, literally made my day.'],
   ['Ahmed Edrees', 'I’ve been a repeat customer for a while now, and every visit has been spotless: the attention to detail and quality of work are consistently top-notch. The team is professional, reliable, and genuinely cares about your car, so I wouldn’t trust anyone else with mine.'],
