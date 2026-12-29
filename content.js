@@ -47,7 +47,7 @@ const WORK = [
   { id: 'esc', n: 'Cadillac Escalade', c: 'esc-1', shape: 't', t: ['Taller than the lights, black to the last panel.', 'سوداء لامعة حتى آخر جزء.'], s: ['full'], film: 'escalade', side: [['esc-5', 'esc-2']], pics: ['esc-4', 'esc-3', 'esc-6'] },
   { id: 'emi', n: 'Lotus Emira', c: 'emi-1', shape: 't', t: ['Dust off the paint, tan leather wiped by hand.', 'إزالة الغبار عن الطلاء وتنظيف الجلد البني يدويًا.'], s: ['full', 'leather'], film: 'emira', side: [['emi-7', 'emi-2']], pics: ['emi-3', 'emi-4', 'emi-5', 'emi-6'] },
   { id: 'box', n: 'Porsche 718 Boxster', c: 'box-1', shape: 'q', t: ['Roof up for the wash, roof down for the seats.', 'السقف مغلق للغسيل ومفتوح لتنظيف المقاعد.'], s: ['wash', 'inside'], film: 'boxster', pics: ['box-2', 'box-3', 'box-4'] },
-  { id: 'bw', n: 'BMW M440i Convertible', c: 'p-m440-front-a', b: 'p-m440-front-b', shape: 'q', t: ['The same blue was under there all along.', 'اللون الأزرق نفسه كان هناك طوال الوقت.'], s: ['wash', 'inside'], ba: ['m440-front', 'm440-back', 'm440-in'], pics: ['bw-2'] },
+  { id: 'bw', n: 'BMW 420i Convertible', c: 'p-m440-front-a', b: 'p-m440-front-b', shape: 'q', t: ['The same blue was under there all along.', 'اللون الأزرق نفسه كان هناك طوال الوقت.'], s: ['wash', 'inside'], ba: ['m440-front', 'm440-back', 'm440-in'], pics: ['bw-2'] },
   { id: 'rr', n: 'Range Rover', c: 'rr-1', shape: 'w', t: ['Black paint, cream leather, clean wheels.', 'طلاء أسود وجلد كريمي وجنوط نظيفة.'], s: ['full'], ba: ['rng-in', 'rng-wheel'], pics: ['rr-2'] },
   { id: 'ben', n: 'Bentley Continental GT', c: 'ben-1', shape: 'w', t: ['Foam in the grille, brushes in the badge.', 'رغوة في الشبك وفرش في الشعار.'], s: ['wash', 'wheels'], pics: ['ben-2', 'ben-3', 'ben-4', 'ben-5', 'ben-6'] },
   { id: 's4', n: 'BMW 4 Series', c: 's4-2', shape: 'w', t: ['Two pairs of hands on one car.', 'أربع أيدٍ تعمل على سيارة واحدة.'], s: ['wash', 'wheels', 'inside'], pics: ['s4-1', 's4-4', 's4-3', 's4-6', 's4-5', 's4-7', 's4-8'] },
@@ -62,13 +62,8 @@ const WORK = [
   { id: 'urus', n: 'Lamborghini Urus', c: 'urus', shape: 't', t: ['Grey on grey, from the nose to the roof.', 'رمادي على رمادي، من المقدمة حتى السقف.'], s: ['full'] }
 ];
 
-/* the before and after wall: rows of matched pairs. pair, car, shape (width / height), id of the car in WORK if it has a page */
-const DOORS = [
-  [['m440-door', 'BMW 420i', 1, 'bw'], ['seat-wheel', 'Seat Ateca', .8, ''], ['sk-box', 'Skoda Kodiaq', .8, 'sk']],
-  [['cor-in', 'Toyota Corolla', .8, ''], ['m4-wheel', 'BMW M4', .8, 'm4'], ['tig-in', 'Volkswagen Tiguan', .8, 'tig'], ['mac-cup', 'Porsche Macan', .8, 'mac'], ['sk-seat', 'Skoda Kodiaq', .8, 'sk']],
-  [['emira-front', 'Lotus Emira', .8, 'emw'], ['rng-in', 'Range Rover', 1.25, 'rr'], ['cor-cup', 'Toyota Corolla', .8, '']],
-  [['sk-in', 'Skoda Kodiaq', .8, 'sk'], ['tig-wheel', 'Volkswagen Tiguan', .8, 'tig'], ['m440-in', 'BMW 420i', 1, 'bw'], ['sk-wheel', 'Skoda Kodiaq', .8, 'sk'], ['m4-dash', 'BMW M4', .8, 'm4']]
-];
+/* before and after: matched pairs. pair, car, shape (width / height), id of the car in WORK if it has a page */
+const DOORS = [['m440-front', 'BMW 420i', 1, 'bw'], ['seat-wheel', 'Seat Ateca', .8, ''], ['sk-box', 'Skoda Kodiaq', .8, 'sk'], ['cor-in', 'Toyota Corolla', .8, ''], ['m440-door', 'BMW 420i', 1, 'bw'], ['tig-in', 'Volkswagen Tiguan', .8, 'tig'], ['emira-front', 'Lotus Emira', .8, 'emw'], ['m4-wheel', 'BMW M4', .8, 'm4'], ['mac-cup', 'Porsche Macan', .8, 'mac'], ['rng-in', 'Range Rover', 1.25, 'rr'], ['cor-cup', 'Toyota Corolla', .8, ''], ['sk-in', 'Skoda Kodiaq', .8, 'sk'], ['tig-wheel', 'Volkswagen Tiguan', .8, 'tig'], ['sk-seat', 'Skoda Kodiaq', .8, 'sk'], ['m440-in', 'BMW 420i', 1, 'bw'], ['sk-wheel', 'Skoda Kodiaq', .8, 'sk'], ['m4-dash', 'BMW M4', .8, 'm4']];
 
 const REVIEWS = [
   ['Ahmad Walid', 'If you’re like me been searching for years for place that treats your car like your own, Bingo! You’ve made it. Their attention to details is almost as OCDish as mine. And that’s the only case where it’s a good thing. I brought them a used car the day I bought it, and it came out new, literally made my day.'],
