@@ -51,11 +51,22 @@ const DB = (() => {
     return { v: 2, services, items, tools, team, customers, ads, jobs, leads, costs, att, adv: [{ id: 'd1', m: 'm4', a: 500, d: day(-7) }], sales: [{ id: 's1', it: 'ssh', q: 1, a: 450, d: day(-1), m: 'cash' }, { id: 's2', it: 'srf', q: 2, a: 440, d: day(-3), m: 'card' }], moves: [], orders: [{ id: 'o1', it: 'whl', q: 5000, d: day(-1), st: 'sent', a: 950 }], hits, feed: [['Mercedes C-Class (Farida Ehab): handed over, 6 materials taken from stock, commission added for Washer 2.', 'Mercedes C-Class (Farida Ehab): سُلّمت، وخُصم 6 من الخامات، وأضيفت عمولة عامل غسيل 2.', 18], ['300 EGP from Farida Ehab, cash.', '300 جنيه من Farida Ehab، نقدًا.', 21], ['Wheel cleaner is running low.', 'منظف الجنوط على وشك النفاد.', 47]].map(f => ({ t: new Date(Date.now() - f[2] * 6e4).toISOString(), n: [f[0], f[1]], k: '' })), sent: [], site: { order: [], hideWork: [], hideRev: [] }, set: { goal: 9000, bays: 4, tax: 0, msg: {} }, meta: { on: false, id: '' }, no: 1181 };
   };
 
-  let s; const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 2) return j; } catch (e) { } return null; };
-  s = load(); const fresh = !s; if (!s) s = seed(); const subs = [], api = {
+  /* loyalty cards. Sample customers get one with some washes on it; which services count is chosen in the dashboard */
+  const cards = o => {
+    if (o.loy) return o; o.loy = { sv: ['wash', 'full'] }; const want = { c10: 4, c16: 5, c1: 3, c5: 2, c7: 5, c11: 4, c3: 1 };
+    o.customers.forEach((c, i) => {
+      const k = want[c.id] ?? (i % 4 === 3 ? -1 : i > 20 && (i * 5 + 1) % 6 === 5 ? 2 : (i * 5 + 1) % 6); if (k < 0 || !/^c\d{1,2}$/.test(c.id)) return; const W = o.jobs.filter(j => j.c === c.id && j.st === 'done' && j.sv.some(x => o.loy.sv.includes(x))).sort((a, b) => a.d.localeCompare(b.d)), log = [], old = ['c5', 'c1', 'c20', 'c23', 'c29'].includes(c.id);
+      let L = W.slice(-k); if (!k) L = []; if (old) { const f = W.slice(0, W.length - L.length).reverse().find(j => j.sv.length === 1 && j.sv[0] === 'wash' && !j.camp); for (let q = 5; q > 0; q--) log.push({ j: '', d: day(-150 + q * -11), free: false }); if (f) { f.free = true; f.fv = f.off = f.price; f.pay = []; } log.push({ j: f?.id || '', d: f?.d || day(-20), free: true }); if (f) L = L.filter(j => j.d >= f.d); }
+      for (let q = k - L.length; q > 0; q--) log.push({ j: '', d: day(-88 - q * 9), free: false }); L.forEach(j => log.push({ j: j.id, d: j.d, free: false })); c.card = { id: 'TDS-' + (2400 + i * 7 + 1), since: log[0]?.d || day(-6), fin: ['paint', 'leather', 'dash'][i % 3], log };
+    });
+    const y = o.jobs.find(j => j.c === 'c16' && j.st === 'plan' && j.sv.includes('wash')); if (y && !y.off) { y.free = true; y.fv = y.off = o.services.wash.p[0]; } return o;
+  };
+
+  let s, was = false; const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 2) { was = !!j.loy; return cards(j); } } catch (e) { } return null; };
+  s = load(); const fresh = !s || !was; if (!s) s = cards(seed()); const subs = [], api = {
     get s() { return s; }, day, iso, stamp,
     save(note, kind) { if (note) { s.feed.unshift({ t: stamp(), n: note, k: kind || '' }); s.feed.length = Math.min(s.feed.length, 120); } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { api.full = true; } subs.forEach(f => f()); },
-    on(f) { subs.push(f); }, reset() { s = seed(); api.save(); }, load(o) { s = o; api.save(); },
+    on(f) { subs.push(f); }, reset() { s = cards(seed()); api.save(); }, load(o) { s = cards(o); api.save(); },
     /* website events: visits, services looked at, taps on WhatsApp, calls and map */
     hit(k, id) { if (/admin/.test(location.pathname)) return; const cur = load(); if (cur) s = cur; let h = s.hits.find(x => x.d === day(0)); if (!h) { h = { d: day(0), visit: 0, service: {}, wa: 0, call: 0, map: 0, ig: 0, car: 0 }; s.hits.push(h); s.hits = s.hits.slice(-60); } if (k === 'service') h.service[id] = (h.service[id] || 0) + 1; else if (k in h) h[k]++; else h[k] = 1; if (k === 'wa') { s.leads.unshift({ id: 'w' + Date.now(), n: '', ph: '', sv: SERVICES.some(x => x.id === id) ? id : '', src: 'web', camp: '', st: 'new', d: day(0), at: stamp(), car: '', s: 'm', next: '', note: '', why: '', log: [] }); s.feed.unshift({ t: stamp(), n: ['webwa', id], k: 'lead' }); } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   };
